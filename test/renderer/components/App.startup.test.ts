@@ -627,7 +627,7 @@ describe('App startup welcome flow', () => {
     })
     agentStore.enabledAgents = [
       { id: 'deepchat', name: 'DeepChat' },
-      { id: 'sGqbEV5L', name: 'Kiro' }
+      { id: 'acp-kiro', name: 'Kiro' }
     ]
     const startHandler = ipcOn.mock.calls.find(
       ([eventName]: [string]) => eventName === 'appRuntime.startDeeplinkRequested'
@@ -635,12 +635,12 @@ describe('App startup welcome flow', () => {
 
     startHandler?.({ msg: 'A', agentId: 'kiro', autoSend: false })
     await flushPromises()
-    expect(draftStore.agentId).toBe('sGqbEV5L')
-    expect(agentStore.setSelectedAgent).toHaveBeenLastCalledWith('sGqbEV5L')
+    expect(draftStore.agentId).toBe('acp-kiro')
+    expect(agentStore.setSelectedAgent).toHaveBeenLastCalledWith('acp-kiro')
 
-    startHandler?.({ msg: 'B', agentId: 'sGqbEV5L', autoSend: false })
+    startHandler?.({ msg: 'B', agentId: 'acp-kiro', autoSend: false })
     await flushPromises()
-    expect(agentStore.setSelectedAgent).toHaveBeenLastCalledWith('sGqbEV5L')
+    expect(agentStore.setSelectedAgent).toHaveBeenLastCalledWith('acp-kiro')
 
     startHandler?.({ msg: 'C', agentId: 'missing', autoSend: false })
     await flushPromises()

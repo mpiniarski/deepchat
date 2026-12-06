@@ -369,7 +369,9 @@
         <div class="section-header">
           <div>
             <h2 class="section-title">start</h2>
-            <p class="section-desc">用于唤起应用并把预置消息、模型或 mentions 带入新会话。</p>
+            <p class="section-desc">
+              用于唤起应用并把预置消息、模型、Agent 或 mentions 带入新会话。
+            </p>
           </div>
           <div class="section-note">共 <span id="start-count">0</span> 条示例</div>
         </div>
@@ -580,6 +582,7 @@
           payload: {
             msg: '你好，DeepChat',
             model: '',
+            agent: '',
             system: '',
             mentions: ''
           }
@@ -590,8 +593,20 @@
           payload: {
             msg: '帮我总结一下这周的迭代状态',
             model: 'deepseek-chat',
+            agent: '',
             system: 'You are a concise project assistant.',
             mentions: 'README.md,docs/specs/provider-deeplink-import/spec.md'
+          }
+        },
+        {
+          title: 'Start with an agent',
+          description: '按 id 或名称（不区分大小写）选择已启用的 Agent，未匹配时回退到 DeepChat。',
+          payload: {
+            msg: 'Summarize this repository',
+            model: '',
+            agent: 'Claude Code',
+            system: '',
+            mentions: ''
           }
         }
       ]
