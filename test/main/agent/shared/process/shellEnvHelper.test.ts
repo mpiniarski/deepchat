@@ -146,4 +146,51 @@ describe('shellEnvHelper', () => {
       })
     )
   })
+
+  it('reads the env when shell integration prints escape codes before the marker', async () => {
+    Object.defineProperty(process, 'platform', {
+      configurable: true,
+      value: 'darwin'
+    })
+    process.env.SHELL = '/bin/zsh'
+
+    vi.mocked(spawn).mockImplementation((_shell, args) => {
+      const child = new MockChild()
+      const { start, end } = getMarkers(String(args?.[3] ?? ''))
+
+      queueMicrotask(() => {
+        const osc = '\u001b]633;P;PromptType=oh-my-zsh\u0007'
+        child.stdout.emit('data', [`${osc}${start}`, 'VOLTA_HOME=/v', end].join('\n'))
+        child.emit('exit', 0, null)
+      })
+
+      return child as never
+    })
+
+    await expect(getShellEnvironment()).resolves.toEqual(
+      expect.objectContaining({ VOLTA_HOME: '/v' })
+    )
+  })
+
+  it('falls back to process env when the bootstrap output has no markers', async () => {
+    Object.defineProperty(process, 'platform', {
+      configurable: true,
+      value: 'darwin'
+    })
+    process.env.SHELL = '/bin/zsh'
+    process.env.PATH = '/usr/bin:/bin'
+
+    vi.mocked(spawn).mockImplementation(() => {
+      const child = new MockChild()
+      queueMicrotask(() => {
+        child.stdout.emit('data', 'PATH=/ignored/bin\n')
+        child.emit('exit', 0, null)
+      })
+      return child as never
+    })
+
+    const env = await getShellEnvironment()
+    expect(env.PATH.split(':')).toEqual(expect.arrayContaining(['/usr/bin', '/bin']))
+    expect(env.PATH).not.toContain('/ignored/bin')
+  })
 })

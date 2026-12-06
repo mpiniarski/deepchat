@@ -252,8 +252,11 @@ function buildShellBootstrapCommand(startMarker: string, endMarker: string): str
 
 function parseShellBootstrapOutput(output: string, startMarker: string, endMarker: string) {
   const lines = output.split(/\r?\n/)
-  const startIndex = lines.findIndex((line) => line.trim() === startMarker)
-  const endIndex = lines.findIndex((line, index) => index > startIndex && line.trim() === endMarker)
+  // Shell integrations (e.g. VS Code's OSC 633) can print escape codes before the marker.
+  const startIndex = lines.findIndex((line) => line.trim().endsWith(startMarker))
+  const endIndex = lines.findIndex(
+    (line, index) => index > startIndex && line.trim().endsWith(endMarker)
+  )
 
   if (startIndex === -1 || endIndex === -1 || endIndex <= startIndex) {
     throw new Error('Missing shell environment markers in bootstrap output')
@@ -409,7 +412,11 @@ export async function resolveShellBootstrapEnv(): Promise<Record<string, string>
         return
       }
 
-      resolve(parseShellBootstrapOutput(stdout, start, end))
+      try {
+        resolve(parseShellBootstrapOutput(stdout, start, end))
+      } catch (error) {
+        reject(error)
+      }
     })
   })
 }
