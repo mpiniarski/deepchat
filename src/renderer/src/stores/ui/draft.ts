@@ -24,6 +24,7 @@ export interface StartDeeplinkPayload {
   token: number
   msg: string
   modelId: string | null
+  agentId: string | null
   systemPrompt: string
   mentions: string[]
 }

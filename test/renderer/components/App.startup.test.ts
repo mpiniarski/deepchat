@@ -242,10 +242,13 @@ const mountApp = async (options?: {
     toggleSpotlight: vi.fn()
   }
   const agentStore = {
+    enabledAgents: [] as Array<{ id: string; name: string }>,
+    fetchAgents: vi.fn().mockResolvedValue(undefined),
     setSelectedAgent: vi.fn()
   }
   let nextStartDeeplinkToken = 0
   const draftStore = reactive({
+    agentId: 'deepchat',
     pendingStartDeeplink: null as null | Record<string, unknown>,
     setPendingStartDeeplink: vi.fn((payload: Record<string, unknown>) => {
       draftStore.pendingStartDeeplink = {
@@ -615,5 +618,34 @@ describe('App startup welcome flow', () => {
 
     expect(pageRouterStore.goToNewThread).toHaveBeenCalledTimes(1)
     expect(draftStore.pendingStartDeeplink).toMatchObject({ msg: 'B', token: 2 })
+  })
+
+  it('starts the deeplink chat with the requested agent, by id or name', async () => {
+    const { agentStore, draftStore, ipcOn } = await mountApp({
+      initComplete: true,
+      routeName: 'chat'
+    })
+    agentStore.enabledAgents = [
+      { id: 'deepchat', name: 'DeepChat' },
+      { id: 'sGqbEV5L', name: 'Kiro' }
+    ]
+    const startHandler = ipcOn.mock.calls.find(
+      ([eventName]: [string]) => eventName === 'appRuntime.startDeeplinkRequested'
+    )?.[1]
+
+    startHandler?.({ msg: 'A', agentId: 'kiro', autoSend: false })
+    await flushPromises()
+    expect(draftStore.agentId).toBe('sGqbEV5L')
+    expect(agentStore.setSelectedAgent).toHaveBeenLastCalledWith('sGqbEV5L')
+
+    startHandler?.({ msg: 'B', agentId: 'sGqbEV5L', autoSend: false })
+    await flushPromises()
+    expect(agentStore.setSelectedAgent).toHaveBeenLastCalledWith('sGqbEV5L')
+
+    startHandler?.({ msg: 'C', agentId: 'missing', autoSend: false })
+    await flushPromises()
+    expect(agentStore.fetchAgents).toHaveBeenCalledTimes(1)
+    expect(draftStore.agentId).toBe('deepchat')
+    expect(agentStore.setSelectedAgent).toHaveBeenLastCalledWith('deepchat')
   })
 })

@@ -242,6 +242,24 @@ const handleCreateNewConversation = async () => {
   }
 }
 
+const findEnabledAgent = (query: string) => {
+  const name = query.toLowerCase()
+  return (
+    agentStore.enabledAgents.find((agent) => agent.id === query) ??
+    agentStore.enabledAgents.find((agent) => agent.name.trim().toLowerCase() === name)
+  )
+}
+
+const resolveStartAgentId = async (query: string | null): Promise<string> => {
+  if (!query) {
+    return 'deepchat'
+  }
+  if (!findEnabledAgent(query)) {
+    await agentStore.fetchAgents()
+  }
+  return findEnabledAgent(query)?.id ?? 'deepchat'
+}
+
 const activatePendingStartDeeplink = async () => {
   const pendingStartDeeplink = draftStore.pendingStartDeeplink
   if (!pendingStartDeeplink || !isStartupRouteReady.value) {
@@ -274,8 +292,13 @@ const activatePendingStartDeeplink = async () => {
       }
     }
 
-    draftStore.agentId = 'deepchat'
-    agentStore.setSelectedAgent('deepchat')
+    const startAgentId = await resolveStartAgentId(pendingStartDeeplink.agentId)
+    if (!isCurrentPendingStartDeeplink()) {
+      return
+    }
+
+    draftStore.agentId = startAgentId
+    agentStore.setSelectedAgent(startAgentId)
 
     if (sessionStore.hasActiveSession) {
       await chatSessionStore.closeSession()
@@ -304,6 +327,7 @@ const handleStartDeeplink = (_event: unknown, payload?: Omit<StartDeeplinkPayloa
   draftStore.setPendingStartDeeplink({
     msg: payload.msg,
     modelId: payload.modelId ?? null,
+    agentId: payload.agentId ?? null,
     systemPrompt: payload.systemPrompt ?? '',
     mentions: Array.isArray(payload.mentions) ? payload.mentions : []
   })

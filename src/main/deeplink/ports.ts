@@ -4,6 +4,7 @@ import type { ProviderDeeplinkFailureReason } from '@shared/notifications'
 export type DeeplinkStartPayload = {
   msg: string
   modelId: string | null
+  agentId: string | null
   systemPrompt: string
   mentions: string[]
   autoSend: false

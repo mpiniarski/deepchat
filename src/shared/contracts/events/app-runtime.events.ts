@@ -8,6 +8,7 @@ export const appRuntimeStartDeeplinkRequestedEvent = defineEventContract({
   payload: z.object({
     msg: z.string().min(1),
     modelId: z.string().nullable().optional(),
+    agentId: z.string().nullable().optional(),
     systemPrompt: z.string().optional(),
     mentions: z.array(z.string()).optional(),
     autoSend: z.boolean().optional()

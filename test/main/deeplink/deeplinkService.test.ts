@@ -125,7 +125,7 @@ describe('DeeplinkService', () => {
     browserWindowFromIdMock.mockReturnValue(chatWindow)
 
     await deeplinkService.handleDeepLink(
-      'deepchat://start?msg=%E4%BD%A0%E5%A5%BD&model=deepseek-chat&system=Be%20concise&mentions=README.md,docs%2Fspec.md'
+      'deepchat://start?msg=%E4%BD%A0%E5%A5%BD&model=deepseek-chat&agent=Kiro&system=Be%20concise&mentions=README.md,docs%2Fspec.md'
     )
 
     expect(chatWindow.show).toHaveBeenCalledTimes(1)
@@ -136,6 +136,7 @@ describe('DeeplinkService', () => {
       {
         msg: '你好',
         modelId: 'deepseek-chat',
+        agentId: 'Kiro',
         systemPrompt: 'Be concise',
         mentions: ['README.md', 'docs/spec.md'],
         autoSend: false
@@ -194,6 +195,7 @@ describe('DeeplinkService', () => {
     const start = (msg: string, system = '', mentions = '') => ({
       msg,
       modelId: null,
+      agentId: null,
       systemPrompt: system,
       mentions: mentions ? mentions.split(',') : [],
       autoSend: false

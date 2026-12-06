@@ -159,6 +159,8 @@ export class DeeplinkService {
       modelId = this.sanitizeStringParameter(modelId)
     }
 
+    const agentId = this.sanitizeStringParameter(params.get('agent') ?? '') || null
+
     let systemPrompt = params.get('system')
     if (systemPrompt && systemPrompt.trim() !== '') {
       systemPrompt = this.sanitizeStringParameter(systemPrompt)
@@ -178,12 +180,14 @@ export class DeeplinkService {
     const autoSend = false
     logger.info('msg:', msg)
     logger.info('modelId:', modelId)
+    logger.info('agentId:', agentId)
     logger.info('systemPrompt:', systemPrompt)
     logger.info('autoSend:', autoSend, '(disabled for security)')
 
     const sent = await this.desktop.requestStart({
       msg,
       modelId,
+      agentId,
       systemPrompt,
       mentions,
       autoSend
